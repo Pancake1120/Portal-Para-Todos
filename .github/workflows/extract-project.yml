@@ -2,8 +2,8 @@ name: Extrair projeto Portal Para Todos
 
 on:
   push:
-    paths:
-      - "portal-para-todos (1).zip"
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
