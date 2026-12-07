@@ -1,9 +1,6 @@
 name: Extrair projeto Portal Para Todos
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
