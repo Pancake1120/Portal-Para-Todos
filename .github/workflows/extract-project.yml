@@ -1,0 +1,65 @@
+name: Extrair projeto Portal Para Todos
+
+on:
+  push:
+    paths:
+      - "portal-para-todos (1).zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Extrair arquivos do projeto
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="portal-para-todos (1).zip"
+          test -f "$ZIP"
+          mkdir -p /tmp/portal-extraido
+          unzip -q "$ZIP" -d /tmp/portal-extraido
+
+          PROJECT_DIR="$(find /tmp/portal-extraido -type f -name package.json -printf '%h\n' | awk 'NR==1 {print; exit}')"
+          if [ -z "$PROJECT_DIR" ]; then
+            PROJECT_DIR="$(find /tmp/portal-extraido -type f -name index.html -printf '%h\n' | awk 'NR==1 {print; exit}')"
+          fi
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Não encontrei package.json nem index.html dentro do ZIP."
+            find /tmp/portal-extraido -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+
+          echo "Projeto encontrado em: $PROJECT_DIR"
+          python3 - "$PROJECT_DIR" "$GITHUB_WORKSPACE" <<'PY'
+          import os, shutil, sys
+          source, destination = sys.argv[1:3]
+          for name in os.listdir(source):
+              if name == ".git":
+                  continue
+              src = os.path.join(source, name)
+              dst = os.path.join(destination, name)
+              if os.path.isdir(src):
+                  shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git"))
+              else:
+                  shutil.copy2(src, dst)
+          PY
+
+          rm -f "$ZIP"
+
+      - name: Salvar arquivos extraídos no GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração para salvar."
+            exit 0
+          fi
+          git commit -m "Adicionar arquivos do Portal Para Todos"
+          git push
