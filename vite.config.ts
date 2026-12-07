@@ -10,7 +10,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // GitHub Pages serves the site under /Tccs/ (repository name); every other build uses the root.
-const base = process.env["GITHUB_PAGES"] === "true" ? "/Tccs/" : "/";
+const base = process.env["GITHUB_PAGES"] === "true" ? "/Portal-Para-Todos/" : "/";
 
 export default defineConfig({
   vite: { base },
